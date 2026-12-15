@@ -320,3 +320,9 @@ Detailed diagnostics, data-source limits and privacy notes: [SYSINFO guide](docs
 **RU:** AI-агент умеет выполнять действия через специальные блоки.
 
 **Write file / Создать или изменить файл** — `write`:
+
+## Contributors and mascot / Участники разработки и талисман
+
+<img src="assets/lunar-cat.svg" width="112" alt="Happy Lunar Cat">
+
+**Lunar Cat** — official mascot of the Lunar ecosystem (honorary, non-code contributor). / Официальный талисман экосистемы Lunar, почётный участник без вклада в исходный код.
