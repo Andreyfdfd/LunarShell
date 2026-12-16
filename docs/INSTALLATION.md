@@ -1,0 +1,3 @@
+# Alpha installation (developer preview)
+The packaging scripts are not yet the final consumer installer. On Windows with PowerShell 7.6+, run packaging/Install-LunarShell.ps1 from the rebuild checkout. No administrator access, execution policy changes or profile edits are performed. The version is installed under LocalApplicationData/LunarShell/2.0.0-alpha1. Use the printed launch command to smoke-test the module. Run packaging/Uninstall-LunarShell.ps1 to remove this version after confirmation. User state is not removed.
+Final release requires a downloadable installer, shortcuts, interactive shell session, dependency detection, upgrade/rollback and Windows acceptance. Do not distribute this preview as a finished product.
