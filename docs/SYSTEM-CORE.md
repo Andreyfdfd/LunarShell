@@ -1,0 +1,2 @@
+# System Core
+Read-only CPU, memory, logical core count, disks and top 30 processes by memory. Native snapshots use sysinfo on a blocking worker, with explicit refresh. Browser uses labeled fixed sample data, never device telemetry. No process termination, elevation, network requests or automatic AI actions. GPU, sensor diagnostics and legacy sysinfo parity remain pending. Native compilation and runtime acceptance are required.
