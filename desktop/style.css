@@ -2,3 +2,5 @@
 .terminal-output{white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;min-height:220px;max-height:420px;background:var(--bg);padding:16px;border:1px solid var(--border);border-radius:10px;font:13px Consolas,monospace}.panel input{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:12px;max-width:100%;font:inherit}.panel button:disabled{opacity:.45;cursor:default}
 
 .metric{background:var(--surface);padding:16px;border:1px solid var(--border);border-radius:16px;margin-bottom:8px}.metric h2{font-size:20px;margin:8px 0}.metric progress{width:100%;accent-color:var(--accent)}table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}td{padding:8px;border-bottom:1px solid var(--border)}
+
+.file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.file-row button{flex:1;min-width:0;overflow-wrap:anywhere}
