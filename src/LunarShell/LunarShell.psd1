@@ -1,0 +1,12 @@
+@{
+    RootModule = 'LunarShell.psm1'
+    ModuleVersion = '2.0.0'
+    GUID = 'a4826ef5-45db-4c8b-8b64-723b90b2e850'
+    Author = 'Lunar'
+    PowerShellVersion = '7.6'
+    FunctionsToExport = @('Get-LunarTheme','Get-LunarStatus','lunar')
+    CmdletsToExport = @()
+    VariablesToExport = @()
+    AliasesToExport = @()
+    PrivateData = @{ PSData = @{ Prerelease = 'alpha1' } }
+}
