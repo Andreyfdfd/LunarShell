@@ -1,0 +1,32 @@
+name: Lunar native Windows
+on:
+  push:
+    branches: ['feature/lunar-desktop']
+    paths: ['desktop/**', '.github/workflows/lunar-native.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/lunar-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python desktop/build.py desktop/dist
+      - run: rustup default stable
+      - run: cargo build --release --manifest-path desktop/src-tauri/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lunar-native-windows
+          path: desktop/src-tauri/target/release/lunar-desktop.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lunar-native-cargo-lock
+          path: desktop/src-tauri/Cargo.lock
+          if-no-files-found: error
