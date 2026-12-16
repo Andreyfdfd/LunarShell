@@ -12,3 +12,5 @@ if(page==='home'){const hero=node('section',null,'hero');const moon=node('span',
 main.append(node('h1',t[page]));const panel=node('section',null,'panel');if(page==='ecosystem'){for(const name of ['Lunar Shell','Music Local','Lunar Downloader','Lunar Converter','Lunar Books','Lunar Web'])panel.append(node('p',name))}else if(page==='settings'){const b=node('button',t.language+': '+lang.toUpperCase());b.addEventListener('click',toggle);panel.append(b)}else{panel.append(node('p',t.pending))}main.append(panel)}
 function toggle(){lang=lang==='ru'?'en':'ru';render()}
 document.querySelector('#language').addEventListener('click',toggle);render();
+
+if(window.__TAURI__?.core?.invoke){window.__TAURI__.core.invoke('native_status').then(s=>{const el=document.querySelector('#status');el.title=s.platform+' · '+s.version;}).catch(()=>{document.querySelector('#status').title='Native status unavailable';});}
