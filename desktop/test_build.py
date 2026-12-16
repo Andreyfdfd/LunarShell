@@ -8,7 +8,7 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/"preview"
             build(out)
-            self.assertEqual({p.name for p in out.iterdir()}, {"index.html","style.css","app.js","theme.css","terminal.js"})
+            self.assertEqual({p.name for p in out.iterdir()}, {"index.html","style.css","app.js","theme.css","terminal.js","system.js","files.js","network.js","ai.js","tools.js","catalog.js"})
             css = (out/"theme.css").read_text()
             colors = json.loads((ROOT/"shared/design/design_tokens.json").read_text(encoding="utf-8"))["colors"]
             for key,value in colors.items():
