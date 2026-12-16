@@ -124,17 +124,51 @@ function Enable-LunarPrompt {
 
     $PromptBlock = {
         $Succeeded = $?
+
         $Location = $ExecutionContext.SessionState.Path.CurrentLocation.Path
         $Location = $Location -replace '[\x00-\x1f\x7f-\x9f]', '?'
 
+        $HomePath = [Environment]::GetFolderPath('UserProfile')
+
+        if ($Location -eq $HomePath) {
+            $Location = '~'
+        }
+        elseif ($Location.StartsWith(
+            $HomePath + [IO.Path]::DirectorySeparatorChar,
+            [StringComparison]::OrdinalIgnoreCase
+        )) {
+            $Location = '~' + $Location.Substring($HomePath.Length)
+        }
+
+        $UserName = [Environment]::UserName
+        $Computer = [Environment]::MachineName
+        $Clock = Get-Date -Format 'HH:mm:ss'
         $Mark = if ($Succeeded) { '+' } else { '!' }
 
         if ($UseColor) {
             $Esc = [char]27
-            return "${Esc}[38;2;255;223;0mLunar $Mark ${Esc}[0m$Location`n> "
+            $Gold = "${Esc}[38;2;255;223;0m"
+            $Muted = "${Esc}[38;2;184;184;192m"
+            $Dim = "${Esc}[38;2;140;140;150m"
+            $Reset = "${Esc}[0m"
+
+            $State = if ($Succeeded) {
+                "${Esc}[38;2;166;223;79m"
+            }
+            else {
+                "${Esc}[38;2;255;102;102m"
+            }
+
+            return (
+                "`n${Gold}LUNAR${Reset} " +
+                "${Dim}[$Clock]${Reset} " +
+                "${State}$Mark${Reset}`n" +
+                "${Gold}$UserName${Dim}@${Muted}$Computer " +
+                "${Reset}$Location`n${Gold}>${Reset} "
+            )
         }
 
-        return "Lunar $Mark $Location`n> "
+        return "`nLUNAR [$Clock] $Mark`n$UserName@$Computer $Location`n> "
     }.GetNewClosure()
 
     Set-Item -LiteralPath Function:global:prompt -Value $PromptBlock
@@ -204,7 +238,7 @@ function lunar {
                 Select-Object id,name
         }
         'welcome' {
-            Write-Host 'LUNAR SHELL 2.0' -ForegroundColor Yellow
+            Show-LunarWelcome
             Get-LunarCommandCatalog
         }
         'enable' {

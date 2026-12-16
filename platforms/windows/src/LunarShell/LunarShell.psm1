@@ -45,3 +45,8 @@ $ExecutionContext.SessionState.Module.OnRemove = {
 }
 
 Export-ModuleMember -Function lunar,Enable-LunarPrompt,Disable-LunarPrompt,Get-LunarSettings,Set-LunarSettings,Get-LunarCommandCatalog
+
+
+. (Join-Path $PSScriptRoot 'Private/Visual.ps1')
+
+Export-ModuleMember -Function Show-LunarWelcome,Show-LunarHelp,Show-LunarEcosystem

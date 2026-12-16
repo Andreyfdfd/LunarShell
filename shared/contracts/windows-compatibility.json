@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "platform": "windows",
+  "modules": [
+    {
+      "path": "ai/ai.ps1",
+      "functions": [
+        "ai",
+        "ai-ask",
+        "ai-chat",
+        "ai-delete",
+        "ai-ensure-server",
+        "ai-exec",
+        "ai-handle-response",
+        "ai-is-danger",
+        "ai-is-sandbox",
+        "ai-list",
+        "ai-mkdir",
+        "ai-model-loaded",
+        "ai-read",
+        "ai-request",
+        "ai-server-ok",
+        "ai-system-prompt",
+        "ai-unload",
+        "ai-write",
+        "Read-ChatInput"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "ai/lmstudio.ps1",
+      "functions": [
+        "lm-down",
+        "lm-models",
+        "lm-status",
+        "lm-up"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "core/banner.ps1",
+      "functions": [
+        "Show-ArgonovBanner"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "core/commands.ps1",
+      "functions": [
+        "Show-ArgonovCommands"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "core/completion.ps1",
+      "functions": [],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "core/info.ps1",
+      "functions": [
+        "info"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "core/prompt.ps1",
+      "functions": [
+        "Format-Duration",
+        "Get-GitInfo",
+        "Get-ProjectIcon",
+        "prompt"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "dev/git-aliases.ps1",
+      "functions": [
+        "ga",
+        "gb",
+        "gc",
+        "gcl",
+        "gco",
+        "gd",
+        "git-branch",
+        "git-dirty",
+        "gl",
+        "gp",
+        "gpl",
+        "gs"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "fun/matrix.ps1",
+      "functions": [
+        "matrix",
+        "matrix-fast",
+        "matrix-long",
+        "matrix-slow",
+        "matrix-wide",
+        "New-Drop"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "network/network.ps1",
+      "functions": [
+        "dns",
+        "is-port",
+        "localip",
+        "myip",
+        "ping-http",
+        "ports",
+        "wget"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "network/proxy.ps1",
+      "functions": [
+        "proxy-clear",
+        "proxy-count",
+        "proxy-fetch",
+        "proxy-status",
+        "proxy-test",
+        "proxy-test-one",
+        "proxy-top",
+        "proxy-use"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "osint/hacktool.ps1",
+      "functions": [
+        "hack-help",
+        "hack-pass",
+        "hack-qr",
+        "hack-short",
+        "hash-file",
+        "hash-identify",
+        "hash-text",
+        "scan-dns",
+        "scan-ip",
+        "scan-ports",
+        "scan-whois"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/admin.ps1",
+      "functions": [
+        "cleanup",
+        "env",
+        "path",
+        "startup",
+        "svc",
+        "uptime"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/autostart.ps1",
+      "functions": [
+        "autostart",
+        "autostart-remove",
+        "Show-Group"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/dashboard.ps1",
+      "functions": [
+        "dash"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/navigation.ps1",
+      "functions": [
+        "..",
+        "...",
+        "....",
+        ".....",
+        "~",
+        "find-file",
+        "home",
+        "la",
+        "ll",
+        "mkcd",
+        "root",
+        "sizeof",
+        "touch",
+        "up"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/processes.ps1",
+      "functions": [
+        "bigfiles",
+        "disks",
+        "human-size",
+        "psg",
+        "pskill",
+        "top"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/security.ps1",
+      "functions": [
+        "security-all",
+        "security-clamav",
+        "security-defender",
+        "security-drweb",
+        "security-eset",
+        "security-help",
+        "security-kvrt",
+        "security-log",
+        "security-miner",
+        "security-quick",
+        "Write-SecLog"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "system/sysinfo.ps1",
+      "functions": [
+        "Add-ArgonovSysInfoFinding",
+        "Add-ArgonovSysInfoHardwareSensors",
+        "Export-ArgonovSysInfoReport",
+        "Format-ArgonovSysInfoBytes",
+        "Get-ArgonovSysInfoCimData",
+        "Get-ArgonovSysInfoDefaultDiagnostic",
+        "Get-ArgonovSysInfoErrorText",
+        "Get-ArgonovSysInfoEventData",
+        "Get-ArgonovSysInfoEventDiagnosticInfo",
+        "Get-ArgonovSysInfoEventFindingPolicy",
+        "Get-ArgonovSysInfoEvents",
+        "Get-ArgonovSysInfoOsLifecyclePolicy",
+        "Get-ArgonovSysInfoProperty",
+        "Get-ArgonovSysInfoSearchUrl",
+        "Get-ArgonovSysInfoSecureBootErrorNote",
+        "Get-ArgonovSysInfoSecureBootUpdateState",
+        "Get-ArgonovSysInfoSecurity",
+        "Get-ArgonovSysInfoSensors",
+        "Get-ArgonovSysInfoServiceNameFromMessage",
+        "Get-ArgonovSysInfoServiceState",
+        "Get-ArgonovSysInfoSlug",
+        "Initialize-ArgonovSysInfoLhmAssembly",
+        "Initialize-ArgonovSysInfoPaths",
+        "Install-ArgonovSysInfoSensorBackend",
+        "New-ArgonovSysInfoSensorSession",
+        "Read-ArgonovSysInfoSensorSession",
+        "Show-ArgonovSysInfoHeader",
+        "Show-ArgonovSysInfoHelp",
+        "Show-ArgonovSysInfoHistory",
+        "Show-ArgonovSysInfoReport",
+        "Start-ArgonovSysInfoLive",
+        "sysinfo",
+        "Test-ArgonovSysInfoEventActionable",
+        "Write-ArgonovSysInfoLine",
+        "Write-ArgonovSysInfoSection"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "tools/backup.ps1",
+      "functions": [
+        "backup",
+        "backup-delete",
+        "backup-list",
+        "backup-restore"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "tools/cad.ps1",
+      "functions": [
+        "cad",
+        "cad-files",
+        "cad-help",
+        "cad-list",
+        "cad-open",
+        "Find-CadExe",
+        "Get-CadInstalled",
+        "Get-CadRegistry"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    },
+    {
+      "path": "tools/screenshot.ps1",
+      "functions": [
+        "Ensure-ShotsDir",
+        "Get-PicturesPath",
+        "screenshot",
+        "screenshot-clean",
+        "screenshot-folder",
+        "screenshot-list",
+        "screenshot-window"
+      ],
+      "syntaxErrors": 0,
+      "migrationStatus": "pending-review",
+      "autoLoad": false
+    }
+  ]
+}

@@ -14,5 +14,5 @@ $Settings = Get-LunarSettings
 Enable-LunarPrompt
 
 if ($Settings.startup -eq 'minimal') {
-    Write-Host 'Lunar Shell | lunar help' -ForegroundColor Yellow
+    Show-LunarWelcome
 }
