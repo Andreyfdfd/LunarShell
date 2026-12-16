@@ -20,3 +20,6 @@ Shared UX, not forced shared runtime. Platform adapters expose only supported ca
 6. Build independent Windows installer and minimal Termux installer with optional dependency groups. Evaluate standalone APK separately.
 7. Test on real Windows and Android devices, verify feature parity and migration; only then consider retiring old repository.
 No repository deletion is authorized by this plan.
+
+## Owner-directed delivery order
+Complete source audit and inventory, merge Windows and Android into the monorepo, separate platform implementations, and conform architecture, branding, packaging and documentation to Lunar standards before functional improvements or new features. Preserve existing capabilities and data. Only migration-critical safety and compatibility changes are allowed before this gate. Record other findings in the backlog; do not activate unsafe legacy components during migration.
