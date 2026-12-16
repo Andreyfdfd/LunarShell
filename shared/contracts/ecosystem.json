@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "ecosystem": "Lunar",
+  "products": [
+    {
+      "id": "shell",
+      "name": "Lunar Shell"
+    },
+    {
+      "id": "music",
+      "name": "Music Local"
+    },
+    {
+      "id": "downloader",
+      "name": "Lunar Downloader"
+    },
+    {
+      "id": "converter",
+      "name": "Lunar Converter"
+    },
+    {
+      "id": "books",
+      "name": "Lunar Books"
+    },
+    {
+      "id": "web",
+      "name": "Lunar Web"
+    }
+  ]
+}

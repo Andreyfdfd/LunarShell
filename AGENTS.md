@@ -25,3 +25,16 @@ LunarShell is a monorepo targeting Windows and Android/Termux. Follow docs/CROSS
 
 ## Owner-directed delivery order
 Complete source audit and inventory, merge Windows and Android into the monorepo, separate platform implementations, and conform architecture, branding, packaging and documentation to Lunar standards before functional improvements or new features. Preserve existing capabilities and data. Only migration-critical safety and compatibility changes are allowed before this gate. Record other findings in the backlog; do not activate unsafe legacy components during migration.
+
+
+## Unified repository standard
+
+Active Windows source: platforms/windows/src.
+Active Windows packaging: platforms/windows/packaging.
+Active Windows tests: platforms/windows/tests.
+Android implementation: platforms/android.
+Shared design, contracts and locales: shared/.
+
+Legacy directories are immutable migration references.
+Never automatically execute, package or install legacy sources.
+Historical dump privacy review is mandatory before publication.

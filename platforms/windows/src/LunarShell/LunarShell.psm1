@@ -1,7 +1,10 @@
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Private/Configuration.ps1')
 . (Join-Path $PSScriptRoot 'Private/Prompt.ps1')
-$script:TokenPath = Join-Path $PSScriptRoot '../../assets/design_tokens.json'
+$script:TokenPath = Join-Path $PSScriptRoot '../../shared/design/design_tokens.json'
+if (-not (Test-Path -LiteralPath $script:TokenPath)) {
+    $script:TokenPath = Join-Path $PSScriptRoot '../../../../shared/design/design_tokens.json'
+}
 function Get-LunarTheme {
     [CmdletBinding()]
     param()
