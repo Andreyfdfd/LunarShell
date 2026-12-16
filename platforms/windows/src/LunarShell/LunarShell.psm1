@@ -36,3 +36,12 @@ Export-ModuleMember -Function Get-LunarTheme,Get-LunarStatus,Get-LunarConfigurat
 . (Join-Path $PSScriptRoot 'Private/Shared.ps1')
 
 Export-ModuleMember -Function Get-LunarLocale,Get-LunarEcosystem
+
+
+. (Join-Path $PSScriptRoot 'Private/Experience.ps1')
+
+$ExecutionContext.SessionState.Module.OnRemove = {
+    Disable-LunarPrompt
+}
+
+Export-ModuleMember -Function lunar,Enable-LunarPrompt,Disable-LunarPrompt,Get-LunarSettings,Set-LunarSettings,Get-LunarCommandCatalog

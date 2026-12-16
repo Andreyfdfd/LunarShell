@@ -4,7 +4,7 @@
     GUID = 'a4826ef5-45db-4c8b-8b64-723b90b2e850'
     Author = 'Lunar'
     PowerShellVersion = '7.6'
-    FunctionsToExport = @('Enable-LunarPrompt','Get-LunarConfiguration','Get-LunarEcosystem','Get-LunarLocale','Get-LunarStatus','Get-LunarTheme','lunar')
+    FunctionsToExport = @('Disable-LunarPrompt','Enable-LunarPrompt','Get-LunarCommandCatalog','Get-LunarConfiguration','Get-LunarEcosystem','Get-LunarLocale','Get-LunarSettings','Get-LunarStatus','Get-LunarTheme','lunar','Set-LunarSettings')
     CmdletsToExport = @()
     VariablesToExport = @()
     AliasesToExport = @()

@@ -113,16 +113,32 @@ def main():
         "command",
         nargs="?",
         default="help",
-        choices=("help", "status", "theme", "ecosystem", "settings"),
+        choices=("help", "status", "theme", "ecosystem", "settings", "welcome"),
     )
     parser.add_argument("--language", choices=("ru", "en"))
+    parser.add_argument("--search", default="")
+    parser.add_argument("--color", choices=("on", "off"))
+    parser.add_argument("--animations", choices=("on", "off"))
+    parser.add_argument("--startup", choices=("minimal", "silent"))
     args = parser.parse_args()
 
     try:
         settings = load_settings()
 
-        if args.language:
-            settings["language"] = args.language
+        changed = False
+        for key in ("language", "startup"):
+            value = getattr(args, key)
+            if value is not None:
+                settings[key] = value
+                changed = True
+
+        for key in ("color", "animations"):
+            value = getattr(args, key)
+            if value is not None:
+                settings[key] = value == "on"
+                changed = True
+
+        if changed:
             save_settings(settings)
 
         words = locale(settings["language"])
@@ -140,10 +156,21 @@ def main():
         elif args.command == "settings":
             output = settings
         else:
-            print("LUNAR SHELL " + VERSION)
-            for name in ("status", "settings", "ecosystem"):
-                print(f"  lunar {name} - {words[name]}")
-            print("  lunar theme")
+            if args.command == "welcome":
+                print("LUNAR SHELL " + VERSION)
+
+            catalog = read_json(
+                shared_root() / "contracts" / "commands.json"
+            )
+
+            search = args.search.casefold()
+            for item in catalog["commands"]:
+                name = item["id"]
+                description = item[settings["language"]]
+
+                if search in (name + " " + description).casefold():
+                    print(f"  lunar {name} - {description}")
+
             return 0
 
         print(json.dumps(output, ensure_ascii=False, indent=2))

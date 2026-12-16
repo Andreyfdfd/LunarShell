@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "commands": [
+    {
+      "id": "help",
+      "ru": "Справка и поиск команд",
+      "en": "Help and command search"
+    },
+    {
+      "id": "status",
+      "ru": "Состояние среды",
+      "en": "Environment status"
+    },
+    {
+      "id": "settings",
+      "ru": "Настройки Lunar Shell",
+      "en": "Lunar Shell settings"
+    },
+    {
+      "id": "theme",
+      "ru": "Цветовая палитра",
+      "en": "Color palette"
+    },
+    {
+      "id": "ecosystem",
+      "ru": "Продукты экосистемы Lunar",
+      "en": "Lunar ecosystem products"
+    },
+    {
+      "id": "welcome",
+      "ru": "Приветствие Lunar",
+      "en": "Lunar welcome"
+    }
+  ]
+}
