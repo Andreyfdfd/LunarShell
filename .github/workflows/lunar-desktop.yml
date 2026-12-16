@@ -4,6 +4,9 @@ on:
     branches: ['feature/lunar-desktop']
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -18,7 +21,13 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest discover -s desktop -p 'test_*.py' -v
-      - run: node --check desktop/app.js
+      - name: Check every JavaScript module
+        shell: pwsh
+        run: |
+          Get-ChildItem desktop -Filter *.js | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw 'JavaScript syntax failure' }
+          }
       - run: python desktop/build.py desktop-preview
       - uses: actions/upload-artifact@v4
         with:
