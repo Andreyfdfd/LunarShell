@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod terminal;
 #[derive(serde::Serialize)]
 struct NativeStatus {
     platform: &'static str,
@@ -12,7 +13,8 @@ fn native_status() -> NativeStatus {
 }
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![native_status])
+        .manage(terminal::Terminal::default())
+        .invoke_handler(tauri::generate_handler![native_status, terminal::terminal_start, terminal::terminal_read, terminal::terminal_write, terminal::terminal_resize, terminal::terminal_close])
         .run(tauri::generate_context!())
         .expect("Lunar native host failed");
 }
