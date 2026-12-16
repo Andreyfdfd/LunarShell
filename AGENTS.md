@@ -19,3 +19,6 @@ Default interface must be minimal and uncluttered, using exact MusicLocal color 
 
 ## Windows and Android
 LunarShell is a monorepo targeting Windows and Android/Termux. Follow docs/CROSS-PLATFORM.md for target layout, source provenance, platform separation, migration and release gates. Existing Windows-only requirements apply to the Windows implementation; Android uses its own runtime and tests. Preserve the Android source repository until migration and device acceptance are complete.
+
+## Owner approval shorthand
+`go` means the owner accepts the presented changes and authorizes proceeding to the next planned work block. It does not waive separate authorization for destructive or irreversible actions.
