@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# ═══════════════════════════════════════════════════════
+#  ARGONOV OS · Dump + Push v3
+#  Сборка дампа по реестру + push в GitHub
+#  Версия: 3.0  ·  Обновлён: 2026-09-11
+# ═══════════════════════════════════════════════════════
+"""
+Собирает дамп всех скриптов (по ~/.argonov_registry.json) и пушит на GitHub.
+
+Использование:
+    argonov-dump           # дамп + push
+    python ~/argonov-dump  # то же
+
+Что делает:
+    1. Читает реестр ~/.argonov_registry.json
+    2. Собирает все скрипты в ~/ARGONOV_FULL_DUMP.md
+    3. В начало дампа вставляет ~/ARGONOV_RULES.md
+    4. Копирует свежие скрипты в ~/argonov-os/
+    5. git add + commit + push
+
+Зависимости:
+    - ~/.argonov_registry.json (создать: argonov-core init)
+"""
+
+import os
+import sys
+import json
+import subprocess
+from datetime import datetime
+
+# ═══ КОНСТАНТЫ ═══
+HOME = os.path.expanduser("~")
+REGISTRY_FILE = os.path.join(HOME, ".argonov_registry.json")
+DUMP_FILE = os.path.join(HOME, "ARGONOV_FULL_DUMP.md")
+RULES_FILE = os.path.join(HOME, "ARGONOV_RULES.md")
+REPO_DIR = os.path.join(HOME, "argonov-os")
+
+# Порядок файлов в дампе — сначала служебные, потом всё остальное по алфавиту
+CORE_ORDER = [
+    "argonov", "argonov-core.py", "argonov-dump", "doctor.py", "net_helper.py",
+]
+
+G = "\033[92m"; C = "\033[96m"; Y = "\033[93m"; R = "\033[91m"
+DIM = "\033[2m"; BLD = "\033[1m"; RST = "\033[0m"
+
+# ═══ УТИЛИТЫ ═══
+def run(cmd, timeout=60):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True,
+                              text=True, timeout=timeout)
+    except Exception:
+        return None
+
+
+def getprop(p):
+    r = run(f"getprop {p}")
+    return r.stdout.strip() if r and r.stdout else "?"
+
+
+def read_file(path):
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            return f.read()
+    except Exception:
+        return None
+
+# ═══ РЕЕСТР ═══
+def load_registry():
+    if not os.path.exists(REGISTRY_FILE):
+        print(f"{R}❌ Реестр не найден: {REGISTRY_FILE}{RST}")
+        print(f"{Y}Создай: python ~/argonov-core.py init{RST}")
+        return None
+    try:
+        with open(REGISTRY_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        print(f"{R}❌ Ошибка чтения реестра: {e}{RST}")
+        return None
+
+
+def registry_to_scripts(reg):
+    """Возвращает [(filename, lang)] в правильном порядке."""
+    scripts = reg.get("scripts", {})
+
+    # Собираем файлы с lang
+    items = {}
+    for name, info in scripts.items():
+        fname = info.get("file")
+        if not fname:
+            continue
+        typ = info.get("type", "python")
+        lang = "bash" if typ == "bash" else "python"
+        items[fname] = lang
+
+    # Сортируем: сначала CORE_ORDER, потом по алфавиту
+    ordered = []
+    for f in CORE_ORDER:
+        if f in items:
+            ordered.append((f, items[f]))
+            del items[f]
+    for f in sorted(items.keys()):
+        ordered.append((f, items[f]))
+
+    # Плюс сам argonov-dump если его нет в реестре
+    if "argonov-dump" not in [x[0] for x in ordered]:
+        ordered.append(("argonov-dump", "python"))
+
+    return ordered
+
+# ═══ СБОРКА ДАМПА ═══
+def build_dump():
+    reg = load_registry()
+    if not reg:
+        return 0
+
+    print(f"{C}📦 Сборка дампа (по реестру)...{RST}")
+    print()
+
+    SCRIPTS = registry_to_scripts(reg)
+
+    lines = []
+
+    # Шапка
+    lines.append("# ARGONOV OS — Полный дамп всех скриптов")
+    lines.append("")
+    lines.append(f"Дата: {datetime.now().strftime('%a %b %d %H:%M:%S %Z %Y')}")
+    lines.append(f"Устройство: {getprop('ro.product.model')} / Android {getprop('ro.build.version.release')}")
+    lines.append(f"Записей в реестре: {len(reg.get('scripts', {}))}")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+
+    # ПРАВИЛА в начале
+    rules = read_file(RULES_FILE)
+    if rules:
+        lines.append("# 📋 ПРАВИЛА РАЗРАБОТКИ ARGONOV OS")
+        lines.append("")
+        lines.append("*Обязательное чтение для любой нейронки, работающей над проектом.*")
+        lines.append("")
+        lines.append(rules.rstrip())
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+        print(f"  {G}✔{RST}  ARGONOV_RULES.md {DIM}[{len(rules)} символов]{RST}")
+    else:
+        print(f"  {Y}⚠{RST}  ARGONOV_RULES.md {DIM}[не найден — пропущен]{RST}")
+
+    # РЕЕСТР
+    lines.append("")
+    lines.append("# 🗂  РЕЕСТР СКРИПТОВ")
+    lines.append("")
+    lines.append(f"*Файл: ~/.argonov_registry.json · обновлён: {reg.get('updated','?')}*")
+    lines.append("")
+    lines.append("```json")
+    lines.append(json.dumps(reg, ensure_ascii=False, indent=1))
+    lines.append("```")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+    print(f"  {G}✔{RST}  .argonov_registry.json")
+
+    # СКРИПТЫ
+    lines.append("")
+    lines.append("# 💻 ДАМП СКРИПТОВ")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+
+    included = 0
+    skipped = []
+
+    for fname, lang in SCRIPTS:
+        path = os.path.join(HOME, fname)
+        if not os.path.isfile(path):
+            skipped.append(fname)
+            print(f"  {Y}⚠{RST}  {fname} {DIM}[нет файла]{RST}")
+            continue
+        content = read_file(path)
+        if content is None:
+            skipped.append(fname)
+            print(f"  {R}✘{RST}  {fname} {DIM}[ошибка чтения]{RST}")
+            continue
+
+        size = os.path.getsize(path)
+        lines.append(f"## 📄 {fname}")
+        lines.append("")
+        lines.append(f"*{size} байт · {content.count(chr(10))+1} строк*")
+        lines.append("")
+        lines.append(f"```{lang}")
+        lines.append(content.rstrip())
+        lines.append("```")
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+        included += 1
+        print(f"  {G}✔{RST}  {fname} {DIM}[{size} б · {content.count(chr(10))+1} строк]{RST}")
+
+    with open(DUMP_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    total_size = os.path.getsize(DUMP_FILE)
+    total_lines = sum(1 for _ in open(DUMP_FILE, encoding="utf-8"))
+
+    print()
+    print(f"{G}✅ Дамп собран:{RST}  {BLD}{DUMP_FILE}{RST}")
+    print(f"   {C}{included}{RST} скриптов  ·  {total_lines} строк  ·  {total_size//1024} КБ")
+    if skipped:
+        print(f"   {Y}пропущено: {len(skipped)} ({', '.join(skipped)}){RST}")
+    print()
+    return included
+
+# ═══ PUSH ═══
+def do_push():
+    reg = load_registry()
+    if not reg:
+        return False
+
+    if not os.path.isdir(os.path.join(REPO_DIR, ".git")):
+        print(f"{R}❌ {REPO_DIR} — не git-репозиторий{RST}")
+        return False
+
+    SCRIPTS = [f for f, _ in registry_to_scripts(reg)]
+
+    print(f"{C}⚙ Копирую свежие скрипты в репо...{RST}")
+    for fname in SCRIPTS:
+        src = os.path.join(HOME, fname)
+        if os.path.isfile(src):
+            subprocess.run(f'cp "{src}" "{REPO_DIR}/"', shell=True)
+
+    # Дамп, правила, реестр
+    for extra in ("ARGONOV_FULL_DUMP.md", "ARGONOV_RULES.md", ".argonov_registry.json"):
+        src = os.path.join(HOME, extra)
+        if os.path.isfile(src):
+            subprocess.run(f'cp "{src}" "{REPO_DIR}/"', shell=True)
+
+    # Fish config
+    fish_src = os.path.join(HOME, ".config/fish/config.fish")
+    fish_dst = os.path.join(REPO_DIR, "fish-config/config.fish")
+    if os.path.isfile(fish_src):
+        os.makedirs(os.path.dirname(fish_dst), exist_ok=True)
+        subprocess.run(f'cp "{fish_src}" "{fish_dst}"', shell=True)
+
+    os.chdir(REPO_DIR)
+    subprocess.run("git add .", shell=True)
+
+    r = run("git diff --cached --quiet", timeout=10)
+    if r and r.returncode == 0:
+        print(f"{DIM}Нет изменений для коммита{RST}")
+        return True
+
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    subprocess.run(f'git commit -m "Update {ts}"', shell=True, capture_output=True)
+
+    print(f"{C}⚙ Отправляю на GitHub...{RST}")
+    r = run("git push origin main 2>&1", timeout=120)
+    if r:
+        tail = (r.stdout or r.stderr or "").strip().split("\n")
+        for ln in tail[-5:]:
+            print(f"   {DIM}{ln}{RST}")
+
+    if r and r.returncode == 0:
+        print(f"{G}✔ Push выполнен{RST}")
+        return True
+    else:
+        print(f"{R}✘ Push вернул код {r.returncode if r else '?'}{RST}")
+        return False
+
+# ═══ MAIN ═══
+def main():
+    print()
+    print(f"{C}┌─────────────────────────────────────────────────┐{RST}")
+    print(f"{C}│{RST}      {BLD}ARGONOV DUMP + PUSH v3{RST}                    {C}│{RST}")
+    print(f"{C}│{RST}      {DIM}по реестру ~/.argonov_registry.json{RST}          {C}│{RST}")
+    print(f"{C}└─────────────────────────────────────────────────┘{RST}")
+    print()
+
+    n = build_dump()
+    if n == 0:
+        print(f"{R}❌ Нечего собирать{RST}")
+        sys.exit(1)
+
+    print(f"{C}📤 Push в GitHub...{RST}")
+    print()
+    ok = do_push()
+    print()
+
+    if ok:
+        print(f"{G}═══════════════════════════════════════════════════{RST}")
+        print(f"{G}  ✅ ГОТОВО  ·  дамп + реестр + правила + push{RST}")
+        print(f"{G}═══════════════════════════════════════════════════{RST}")
+    else:
+        print(f"{Y}═══════════════════════════════════════════════════{RST}")
+        print(f"{Y}  ⚠ Дамп собран, но push не прошёл{RST}")
+        print(f"{Y}═══════════════════════════════════════════════════{RST}")
+        print(f"{DIM}Проверь: cd ~/argonov-os && git status{RST}")
+    print()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print(f"\n{DIM}Прервано.{RST}")
+        sys.exit(1)

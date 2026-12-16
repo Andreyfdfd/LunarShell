@@ -1,0 +1,477 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# ═══════════════════════════════════════════════════════
+#  ARGONOV OS · Main Entry v2.1
+#  Единая точка входа — читает реестр скриптов
+#  Версия: 2.1  ·  Обновлён: 2026-09-11
+# ═══════════════════════════════════════════════════════
+"""
+Единая точка входа для всех скриптов ARGONOV OS.
+Меню генерируется автоматически из ~/.argonov_registry.json
+
+Использование:
+    argonov              # меню
+    argonov <short>      # запуск скрипта по короткому имени
+    argonov help         # справка
+    argonov version      # версия
+
+Git / backup:
+    argonov push · pull · status · backup · restore · doctor
+
+Зависимости:
+    - rich
+    - ~/.argonov_registry.json
+"""
+
+import os
+import sys
+import json
+import time
+import shutil
+import subprocess
+from datetime import datetime
+
+from rich.console import Console, Group
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+from rich.align import Align
+from rich.box import SIMPLE_HEAD
+
+# ═══ КОНСТАНТЫ ═══
+console = Console()
+HOME = os.path.expanduser("~")
+
+ARGONOV_VERSION = "2.1.0"
+REGISTRY_FILE = os.path.join(HOME, ".argonov_registry.json")
+REPO_DIR = os.path.join(HOME, "argonov-os")
+BACKUP_DIR = os.path.join(HOME, "argonov_backups")
+
+GREEN_BRIGHT = "bright_green"; GREEN_DIM = "green"
+CYAN = "bright_cyan"; YELLOW = "bright_yellow"; MAGENTA = "bright_magenta"
+RED = "bright_red"; WHITE = "bright_white"; GRAY = "grey50"
+
+GROUP_TITLES = {
+    "core":     "⚡ СИСТЕМА",
+    "ai":       "🧠 AI",
+    "media":    "🎵 МЕДИА",
+    "data":     "📊 ДАННЫЕ",
+    "security": "🔒 БЕЗОПАСНОСТЬ",
+    "games":    "🎮 ИГРЫ",
+    "network":  "🌐 СЕТЬ",
+    "tools":    "🛠  ИНСТРУМЕНТЫ",
+    "other":    "📦 ПРОЧЕЕ",
+}
+
+# ═══ УТИЛИТЫ ═══
+def run(cmd, timeout=60):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True,
+                              text=True, timeout=timeout)
+    except Exception:
+        return None
+
+# ═══ РЕЕСТР ═══
+def load_registry():
+    if not os.path.exists(REGISTRY_FILE):
+        return None
+    try:
+        with open(REGISTRY_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+# ═══ UI ═══
+def header():
+    console.print()
+    console.print(Panel(
+        Align.center(Group(
+            Text("⚡  A R G O N O V   O S  ⚡", style=f"bold {WHITE}"),
+            Text("Кастомная оболочка для Termux", style=f"dim {GRAY}"),
+            Text(f"v{ARGONOV_VERSION}", style=f"dim {GRAY}"),
+        )),
+        border_style=CYAN, padding=(0, 2)))
+    console.print()
+
+# ═══ СПРАВКА (через таблицы — без переносов) ═══
+def show_help():
+    header()
+
+    # КОМАНДЫ
+    console.print(f"[bold {MAGENTA}][ КОМАНДЫ ][/]")
+    console.print(f"[{GREEN_DIM}]{'═' * 55}[/]")
+    console.print()
+    t = Table(box=None, show_header=False, padding=(0, 2), expand=True)
+    t.add_column("", style=f"bold {YELLOW}", width=14)
+    t.add_column("", style=CYAN, width=30)
+    t.add_column("", style=f"bold {YELLOW}", width=14)
+    t.add_column("", style=CYAN, width=30)
+    t.add_row("🧠 ai",      "AI-ассистент",   "📈 crypto", "Крипта и валюты")
+    t.add_row("🎵 music",   "Музыкальный плеер", "📌 todo", "Задачи")
+    t.add_row("📝 notes",   "Заметки",         "🔒 pm",     "Пароли (AES-256)")
+    t.add_row("🎮 hack",    "OSINT мультитул", "🕹  rpg",   "RPG-симулятор")
+    t.add_row("📥 d",       "Загрузчик",       "🌧  m",     "Матрица")
+    t.add_row("🔐 passgen", "Генератор паролей","⚡ s",     "Sysinfo")
+    t.add_row("📦 util",    "Сканер пакетов",  "🎨 art",    "Картинки")
+    t.add_row("🩺 doctor",  "Диагностика",     "",          "")
+    console.print(t)
+    console.print()
+
+    # GIT / БЭКАПЫ
+    console.print(f"[bold {MAGENTA}][ GIT / БЭКАПЫ ][/]")
+    console.print(f"[{GREEN_DIM}]{'═' * 55}[/]")
+    console.print()
+    t = Table(box=None, show_header=False, padding=(0, 2), expand=True)
+    t.add_column("", style=f"bold {YELLOW}", width=14)
+    t.add_column("", style=CYAN, width=30)
+    t.add_column("", style=f"bold {YELLOW}", width=14)
+    t.add_column("", style=CYAN, width=30)
+    t.add_row("push",    "git push",      "pull",    "git pull")
+    t.add_row("status",  "git status",    "backup",  "архивный бэкап")
+    t.add_row("restore", "из бэкапа",     "doctor",  "диагностика")
+    console.print(t)
+    console.print(f"  [{GRAY}]doctor --full — с проверкой сети[/]")
+    console.print()
+
+    # РЕЕСТР
+    console.print(f"[bold {MAGENTA}][ РЕЕСТР СКРИПТОВ ][/]")
+    console.print(f"[{GREEN_DIM}]{'═' * 55}[/]")
+    console.print()
+    t = Table(box=None, show_header=False, padding=(0, 2), expand=True)
+    t.add_column("", style=f"bold {YELLOW}", width=38)
+    t.add_column("", style=CYAN, width=30)
+    t.add_row("argonov-core list",         "все скрипты")
+    t.add_row("argonov-core info <name>",  "инфо о скрипте")
+    t.add_row("argonov-core edit <name>",  "открыть в nano")
+    t.add_row("argonov-core run <name>",   "запустить")
+    t.add_row("argonov-core check",        "проверить всё")
+    console.print(t)
+    console.print()
+
+# ═══ МЕНЮ ═══
+def build_menu_table(scripts):
+    grouped = {}
+    for name, info in scripts.items():
+        if name in ("argonov",):
+            continue
+        g = info.get("group", "other")
+        grouped.setdefault(g, []).append((name, info))
+
+    for g in GROUP_TITLES:
+        if g not in grouped:
+            continue
+        items = sorted(grouped[g], key=lambda x: x[1].get("short", x[0]))
+        t = Table(box=None, show_header=False, padding=(0, 1))
+        t.add_column("", style=f"bold {YELLOW}", width=12, justify="right")
+        t.add_column("", style=CYAN, width=28)
+        t.add_column("", style=f"bold {YELLOW}", width=12, justify="right")
+        t.add_column("", style=CYAN, width=28)
+
+        half = (len(items) + 1) // 2
+        for i in range(half):
+            L = items[i]
+            R = items[i + half] if i + half < len(items) else None
+            Ls = L[1].get("short", L[0])
+            Ld = L[1].get("desc", "")
+            if R:
+                Rs = R[1].get("short", R[0])
+                Rd = R[1].get("desc", "")
+                t.add_row(Ls, Ld, Rs, Rd)
+            else:
+                t.add_row(Ls, Ld, "", "")
+        console.print(f"  [bold {MAGENTA}]{GROUP_TITLES[g]}[/]")
+        console.print(t)
+        console.print()
+
+
+def show_menu():
+    reg = load_registry()
+    if not reg:
+        console.clear()
+        console.print(Panel(
+            f"[red]❌ Реестр не найден[/]\n"
+            f"[yellow]Создай:[/] [cyan]python ~/argonov-core.py init[/]",
+            border_style="red"))
+        return None
+
+    scripts = reg.get("scripts", {})
+
+    while True:
+        console.clear()
+        header()
+        build_menu_table(scripts)
+
+        console.print(f"  [{YELLOW}]p[/]  push      [{YELLOW}]l[/]   pull     [{YELLOW}]st[/]  status     [{YELLOW}]b[/]  backup")
+        console.print(f"  [{YELLOW}]h[/]  Справка   [{YELLOW}]v[/]   версия   [{YELLOW}]q[/]   Выход")
+        console.print()
+
+        try:
+            c = console.input(f"[bold {MAGENTA}]╰─❯ [/]").strip()
+        except (EOFError, KeyboardInterrupt):
+            console.print(f"\n[dim]До связи! 🖖[/]")
+            return None
+        if not c:
+            continue
+
+        cl = c.lower()
+
+        if cl in ("q", "exit", "quit", "выход"):
+            console.print(f"[dim]До связи! 🖖[/]")
+            return None
+        if cl in ("h", "help", "?"):
+            show_help()
+            console.input("[dim]Enter — назад[/] ")
+            continue
+        if cl in ("v", "version"):
+            console.print(f"[green]Argonov OS v{ARGONOV_VERSION}[/]")
+            time.sleep(1)
+            continue
+
+        if cl in ("p", "push"):
+            do_push()
+            console.input("[dim]Enter...[/] ")
+            continue
+        if cl in ("l", "pull"):
+            do_pull()
+            console.input("[dim]Enter...[/] ")
+            continue
+        if cl in ("st", "status"):
+            do_status()
+            console.input("[dim]Enter...[/] ")
+            continue
+        if cl in ("b", "backup"):
+            do_backup()
+            continue
+
+        found = None
+        for name, info in scripts.items():
+            if name == c or info.get("short") == c:
+                found = (name, info)
+                break
+
+        if found:
+            run_script(found[1], args=[])
+        else:
+            console.print(f"[red]❌ Неизвестно: {c}[/]")
+            time.sleep(1)
+
+# ═══ ЗАПУСК СКРИПТОВ ═══
+def run_script(info, args=None):
+    args = args or []
+    fp = os.path.join(HOME, info["file"])
+    if not os.path.isfile(fp):
+        console.print(f"[red]❌ Не найден: {fp}[/]")
+        time.sleep(2)
+        return
+    typ = info.get("type", "python")
+    try:
+        if typ == "python":
+            subprocess.run(["python", fp] + args)
+        elif typ == "bash":
+            subprocess.run(["bash", fp] + args)
+        else:
+            subprocess.run([fp] + args)
+    except KeyboardInterrupt:
+        pass
+
+# ═══ GIT / БЭКАП ═══
+def do_push():
+    if not os.path.isdir(os.path.join(REPO_DIR, ".git")):
+        console.print(f"[red]❌ {REPO_DIR} не git-репозиторий[/]")
+        return
+
+    reg = load_registry()
+    scripts = reg.get("scripts", {}) if reg else {}
+
+    console.print(f"[yellow]⚙ Копирую файлы по реестру...[/]")
+    for name, info in scripts.items():
+        src = os.path.join(HOME, info["file"])
+        if os.path.isfile(src):
+            subprocess.run(f'cp "{src}" "{REPO_DIR}/"', shell=True)
+    for extra in ("ARGONOV_FULL_DUMP.md", "ARGONOV_RULES.md", ".argonov_registry.json"):
+        src = os.path.join(HOME, extra)
+        if os.path.isfile(src):
+            subprocess.run(f'cp "{src}" "{REPO_DIR}/"', shell=True)
+
+    fish = os.path.join(HOME, ".config/fish/config.fish")
+    if os.path.isfile(fish):
+        os.makedirs(os.path.join(REPO_DIR, "fish-config"), exist_ok=True)
+        subprocess.run(f'cp "{fish}" "{REPO_DIR}/fish-config/config.fish"', shell=True)
+
+    os.chdir(REPO_DIR)
+    subprocess.run("git add .", shell=True)
+    r = run("git diff --cached --quiet")
+    if r and r.returncode == 0:
+        console.print(f"[dim]Нет изменений[/]")
+        return
+
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    subprocess.run(f'git commit -m "Update {ts}"', shell=True, capture_output=True)
+    console.print(f"[yellow]⚙ Отправляю на GitHub...[/]")
+    r = run("git push origin main 2>&1", timeout=120)
+    if r and r.returncode == 0:
+        console.print(f"[green]✔ Готово[/]")
+    else:
+        console.print(f"[red]✘ Push вернул {r.returncode if r else '?'}[/]")
+
+
+def do_pull():
+    if not os.path.isdir(os.path.join(REPO_DIR, ".git")):
+        console.print(f"[red]❌ {REPO_DIR} не git[/]")
+        return
+    os.chdir(REPO_DIR)
+    r = run("git pull origin main 2>&1", timeout=120)
+    if r:
+        for ln in (r.stdout or "").strip().split("\n")[-5:]:
+            console.print(f"  [dim]{ln}[/]")
+    for f in os.listdir(REPO_DIR):
+        if f.endswith(".py") or f in ("argonov", "argonov-dump"):
+            subprocess.run(f'cp "{REPO_DIR}/{f}" "{HOME}/"', shell=True)
+    console.print(f"[green]✔ Готово[/]")
+
+
+def do_status():
+    if not os.path.isdir(os.path.join(REPO_DIR, ".git")):
+        console.print(f"[red]❌ Нет репо[/]")
+        return
+    os.chdir(REPO_DIR)
+    console.print(f"[{CYAN}]═══ GIT STATUS ═══[/]")
+    subprocess.run("git status -s", shell=True)
+    console.print()
+    console.print(f"[{CYAN}]═══ КОММИТЫ ═══[/]")
+    subprocess.run("git log --oneline -5", shell=True)
+    console.print()
+    console.print(f"[{CYAN}]═══ REMOTE ═══[/]")
+    subprocess.run("git remote -v", shell=True)
+
+
+def do_backup():
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    file = os.path.join(BACKUP_DIR, f"argonov_backup_{ts}.tar.gz")
+    console.print(f"[yellow]⚙ Бэкап...[/]")
+    os.chdir(HOME)
+
+    reg = load_registry()
+    scripts = reg.get("scripts", {}) if reg else {}
+    script_files = [info["file"] for info in scripts.values()]
+    script_files.append("argonov")
+
+    extras = [
+        ".argonov_registry.json",
+        "ARGONOV_FULL_DUMP.md",
+        "ARGONOV_RULES.md",
+        ".ai_config.json", ".todo.json", ".notes.json", ".pm.vault",
+        ".music_favorites.json", ".hacker_rpg_save.json",
+        ".argonov_welcome_image",
+        ".config/fish", ".termux",
+        "music_cache", "ai_chats",
+    ]
+
+    all_items = " ".join(f'"{x}"' for x in script_files + extras
+                         if os.path.exists(os.path.join(HOME, x)))
+    cmd = (f'tar -czf "{file}" '
+           f'--exclude="argonov_backups" --exclude=".cache" --exclude=".cargo" '
+           f'--exclude="storage" {all_items} 2>/dev/null')
+    subprocess.run(cmd, shell=True)
+    if os.path.isfile(file):
+        size = os.path.getsize(file) // 1024
+        console.print(f"[green]✔ {file} ({size} КБ)[/]")
+    time.sleep(2)
+
+
+def do_restore():
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    files = [f for f in os.listdir(BACKUP_DIR) if f.endswith(".tar.gz")]
+    if not files:
+        console.print(f"[red]❌ Нет бэкапов в {BACKUP_DIR}[/]")
+        time.sleep(2)
+        return
+    files.sort(reverse=True)
+    console.print(f"[yellow]Доступные бэкапы:[/]")
+    for f in files[:10]:
+        fp = os.path.join(BACKUP_DIR, f)
+        sz = os.path.getsize(fp) // 1024
+        console.print(f"  [cyan]•[/] {f}  [dim]({sz} КБ)[/]")
+    console.print()
+    try:
+        bf = console.input(f"[bold {MAGENTA}]Путь к бэкапу> [/]").strip()
+    except (EOFError, KeyboardInterrupt):
+        return
+    if os.path.isfile(bf):
+        os.chdir(HOME)
+        subprocess.run(f'tar -xzf "{bf}"', shell=True)
+        console.print(f"[green]✔ Восстановлено[/]")
+    else:
+        console.print(f"[red]❌ Не найден[/]")
+    time.sleep(2)
+
+# ═══ DISPATCH ═══
+def main():
+    args = sys.argv[1:]
+
+    if not args:
+        show_menu()
+        return
+
+    cmd = args[0].lower()
+    rest = args[1:]
+
+    if cmd in ("help", "-h", "--help", "?"):
+        show_help()
+        return
+    if cmd in ("version", "-v", "--version"):
+        console.print(f"[green]Argonov OS v{ARGONOV_VERSION}[/]")
+        return
+
+    if cmd == "push":
+        do_push()
+        return
+    if cmd == "pull":
+        do_pull()
+        return
+    if cmd == "status":
+        do_status()
+        return
+    if cmd == "backup":
+        do_backup()
+        return
+    if cmd == "restore":
+        do_restore()
+        return
+    if cmd == "plate":
+        reg = load_registry()
+        if reg:
+            scripts = reg.get("scripts", {})
+            for name, info in scripts.items():
+                if info.get("short") == "s":
+                    run_script(info, rest)
+                    return
+        console.print("[red]❌ sysinfo не найден в реестре[/]")
+        return
+
+    reg = load_registry()
+    if not reg:
+        console.print(f"[red]❌ Реестр не найден. Запусти: python ~/argonov-core.py init[/]")
+        sys.exit(1)
+    scripts = reg.get("scripts", {})
+
+    found = None
+    for name, info in scripts.items():
+        if name == cmd or info.get("short") == cmd:
+            found = (name, info)
+            break
+
+    if found:
+        run_script(found[1], args=rest)
+    else:
+        console.print(f"[red]❌ Неизвестно: {cmd}[/]")
+        console.print(f"[dim]Используй: [cyan]argonov help[/][/]")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        console.print(f"\n[dim]Прервано.[/]")
