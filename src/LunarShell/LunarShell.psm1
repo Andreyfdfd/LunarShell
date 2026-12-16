@@ -1,4 +1,6 @@
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'Private/Configuration.ps1')
+. (Join-Path $PSScriptRoot 'Private/Prompt.ps1')
 $script:TokenPath = Join-Path $PSScriptRoot '../../assets/design_tokens.json'
 function Get-LunarTheme {
     [CmdletBinding()]
@@ -25,4 +27,4 @@ function lunar {
         'help' { 'Lunar Shell | lunar help | lunar status | lunar theme' }
     }
 }
-Export-ModuleMember -Function Get-LunarTheme,Get-LunarStatus,lunar
+Export-ModuleMember -Function Get-LunarTheme,Get-LunarStatus,Get-LunarConfiguration,Enable-LunarPrompt,lunar
