@@ -1,0 +1,2 @@
+# AI Core
+Explicit model discovery and single-turn text chat through LM Studio at fixed loopback 127.0.0.1:1234. No redirects, proxies, tools, file attachments, automatic downloads or command execution. Responses capped at 2 MiB, requests time out after 60 seconds. Browser simulation sends no requests. The local server must already be running; authenticated servers and conversation history are not supported yet. Native compilation and runtime tests pending.
