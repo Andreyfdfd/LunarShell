@@ -13,7 +13,7 @@ def build(output):
         if not re.fullmatch(r"[a-z_]+", key) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
             raise ValueError("Invalid color token")
     (output / "theme.css").write_text(":root{"+ ";".join("--"+k.replace("_","-")+":"+v for k,v in colors.items())+"}", encoding="utf-8")
-    for name in ("index.html","style.css","app.js","terminal.js","system.js","files.js"):
+    for name in ("index.html","style.css","app.js","terminal.js","system.js","files.js","network.js"):
         shutil.copyfile(ROOT / "desktop" / name, output / name)
 if __name__ == "__main__":
     import argparse
