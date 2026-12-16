@@ -1,0 +1,4 @@
+# Configuration validation
+Owner local stage 04.3a: install.sh, update.sh, uninstall.sh passed Bash syntax checks; Android registry parsed as JSON, version 1. Fish config and frozen theme skipped because interpreter unavailable. Combined static checks: 26 PowerShell, 20 Python, 3 Bash, 1 JSON passed. Registry schema and runtime behavior not verified.
+Preserve registry compatibility, Git symlink and executable modes, mascot and tests. Exclude generated dump and duplicate theme backup from packaging. Legacy ARGONOV_RULES.md superseded by AGENTS.md; retain as historical material. Do not overwrite user Fish variables. Adapt CI paths during migration.
+Full manual line coverage and dump context review remain open; no migration approval implied by syntax checks. License decision deferred by owner.
