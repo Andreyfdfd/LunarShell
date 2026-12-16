@@ -22,3 +22,6 @@ LunarShell is a monorepo targeting Windows and Android/Termux. Follow docs/CROSS
 
 ## Owner approval shorthand
 `go` means the owner accepts the presented changes and authorizes proceeding to the next planned work block. It does not waive separate authorization for destructive or irreversible actions.
+
+## Owner-directed delivery order
+Complete source audit and inventory, merge Windows and Android into the monorepo, separate platform implementations, and conform architecture, branding, packaging and documentation to Lunar standards before functional improvements or new features. Preserve existing capabilities and data. Only migration-critical safety and compatibility changes are allowed before this gate. Record other findings in the backlog; do not activate unsafe legacy components during migration.
