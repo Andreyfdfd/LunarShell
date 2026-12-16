@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python desktop/build.py desktop/dist
+      - run: python desktop/create_icon.py
       - run: rustup default stable
       - run: cargo build --release --manifest-path desktop/src-tauri/Cargo.toml
       - uses: actions/upload-artifact@v4
