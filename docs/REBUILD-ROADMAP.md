@@ -10,3 +10,6 @@
 - [ ] Release: Windows acceptance, signed or checksum-verified distribution, migration and uninstall.
 
 Do not remove legacy implementation until feature parity is verified. Do not merge before Windows acceptance.
+
+## Lunar UX — mandatory acceptance criteria
+Default interface must be minimal and uncluttered, using exact MusicLocal color tokens. Reveal detailed diagnostics, command categories and advanced settings on demand. Keep startup and prompt compact; animations optional and non-blocking. Preserve discoverability through searchable help and grouped commands. No feature removal merely to simplify presentation: maintain a legacy capability inventory and verify parity before retiring legacy code. Use mascot and branding sparingly, not at the expense of readability. Validate common workflows and narrow terminal layouts before release.
