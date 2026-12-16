@@ -31,3 +31,8 @@ function lunar {
     }
 }
 Export-ModuleMember -Function Get-LunarTheme,Get-LunarStatus,Get-LunarConfiguration,Enable-LunarPrompt,lunar
+
+
+. (Join-Path $PSScriptRoot 'Private/Shared.ps1')
+
+Export-ModuleMember -Function Get-LunarLocale,Get-LunarEcosystem

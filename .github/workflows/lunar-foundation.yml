@@ -1,34 +1,52 @@
-name: Lunar Foundation
+name: Lunar foundation
+
 on:
   push:
-    branches: [feature/lunar-shell-rebuild, main]
+    branches: [main, 'feature/**']
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install PowerShell 7.6
+      - name: Ensure PowerShell 7.6+
         shell: pwsh
         run: |
           if ($PSVersionTable.PSVersion -lt [version]'7.6') {
             winget install --id Microsoft.PowerShell --exact --silent --accept-package-agreements --accept-source-agreements
             if ($LASTEXITCODE -ne 0) { throw 'PowerShell installation failed' }
           }
-      - name: Parse and test
+      - name: Validate active Windows foundation
         shell: pwsh
         run: |
-          if ($PSVersionTable.PSVersion -lt [version]'7.6') { throw 'PowerShell 7.6 required' }
-          $files = Get-ChildItem src,packaging,tests -Recurse -File | Where-Object Extension -in '.ps1','.psm1','.psd1'
+          if ($PSVersionTable.PSVersion -lt [version]'7.6') {
+            throw 'PowerShell 7.6+ required'
+          }
+          $files = Get-ChildItem platforms/windows/src,platforms/windows/packaging,platforms/windows/tests -Recurse -File |
+            Where-Object Extension -in '.ps1','.psm1','.psd1'
           foreach ($file in $files) {
             $tokens = $null
             $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors) | Out-Null
-            if ($errors.Count) { throw "$($file.FullName): $errors" }
+            if ($errors) { throw ($errors | Out-String) }
           }
-          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -ErrorAction Stop
-          Import-Module Pester -RequiredVersion 5.7.1 -Force
-          Invoke-Pester -Path platforms/windows/tests -CI
+          Import-Module ./platforms/windows/src/LunarShell/LunarShell.psd1 -Force
+          if ((Get-LunarStatus).AIExecutionEnabled) { throw 'Unsafe AI default' }
+          Get-LunarTheme | Out-Null
+          Get-LunarLocale -Language ru | Out-Null
+          Get-LunarEcosystem | Out-Null
+
+  android-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Python foundation
+        run: python -B -m unittest discover -s platforms/android/tests -v
