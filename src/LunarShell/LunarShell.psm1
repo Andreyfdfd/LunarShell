@@ -1,0 +1,28 @@
+Set-StrictMode -Version Latest
+$script:TokenPath = Join-Path $PSScriptRoot '../../assets/design_tokens.json'
+function Get-LunarTheme {
+    [CmdletBinding()]
+    param()
+    Get-Content -LiteralPath $script:TokenPath -Raw -ErrorAction Stop | ConvertFrom-Json
+}
+function Get-LunarStatus {
+    [CmdletBinding()]
+    param()
+    [pscustomobject]@{
+        Name = 'Lunar Shell'
+        Version = '2.0.0-alpha1'
+        PowerShell = $PSVersionTable.PSVersion.ToString()
+        Platform = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+        AIExecutionEnabled = $false
+    }
+}
+function lunar {
+    [CmdletBinding()]
+    param([ValidateSet('help','status','theme')][string]$Command = 'help')
+    switch ($Command) {
+        'status' { Get-LunarStatus }
+        'theme' { Get-LunarTheme }
+        'help' { 'Lunar Shell | lunar help | lunar status | lunar theme' }
+    }
+}
+Export-ModuleMember -Function Get-LunarTheme,Get-LunarStatus,lunar
