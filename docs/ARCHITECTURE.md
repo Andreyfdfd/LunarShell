@@ -10,3 +10,6 @@ AI starts read-only. Typed operations, explicit workspace scope, path canonicali
 Windows Pester tests, AST syntax checks, profile migration and rollback tests, startup benchmarks, dependency audit and manual acceptance. Main remains unchanged until acceptance.
 ## Design provenance
 MusicLocal/musiclocal/design_tokens.json, blob 19a9a8c9aca830df96df4156e3206853faaf7494. Exact colors; terminal-specific layout.
+
+## Lunar UX — mandatory acceptance criteria
+Default interface must be minimal and uncluttered, using exact MusicLocal color tokens. Reveal detailed diagnostics, command categories and advanced settings on demand. Keep startup and prompt compact; animations optional and non-blocking. Preserve discoverability through searchable help and grouped commands. No feature removal merely to simplify presentation: maintain a legacy capability inventory and verify parity before retiring legacy code. Use mascot and branding sparingly, not at the expense of readability. Validate common workflows and narrow terminal layouts before release.
