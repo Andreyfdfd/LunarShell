@@ -2,7 +2,7 @@ name: Lunar web preview
 on:
   push:
     branches: ['feature/lunar-desktop']
-    paths: ['desktop/**', 'shared/design/**', '.github/workflows/lunar-pages.yml']
+    paths: ['desktop/**', 'shared/design/**', 'shared/contracts/**', '.github/workflows/lunar-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ permissions:
   id-token: write
 concurrency:
   group: lunar-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -28,5 +28,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web-preview
+      - name: Allow artifact metadata to propagate
+        run: sleep 15
       - uses: actions/deploy-pages@v4
         id: deploy
