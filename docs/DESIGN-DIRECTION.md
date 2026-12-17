@@ -1,0 +1,2 @@
+# Lunar visual direction
+Music Local is the authoritative visual reference; shared Lunar design tokens remain mandatory. Windows is a coherent standalone graphical workspace with Lunar branding, not a generic dashboard or terminal skin. Android uses restrained navigation and progressive disclosure. Avoid cyberpunk neon, dense panels and decorative clutter. Use actual Lunar logos and consistent iconography; current generated moon icon is provisional. External visual references are not design specifications. Visual acceptance on real devices remains required.
