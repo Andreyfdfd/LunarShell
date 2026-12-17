@@ -27,7 +27,15 @@ jobs:
         with:
           workspaces: desktop/src-tauri -> target
       - run: python -m unittest discover -s desktop -p 'test_*.py' -v
-      - run: cargo build --release --manifest-path desktop/src-tauri/Cargo.toml
+      - run: cargo install tauri-cli --version 2.8.4 --locked
+      - name: Build Windows installer
+        working-directory: desktop
+        run: cargo tauri build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lunar-windows-installer-alpha
+          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: lunar-native-windows
