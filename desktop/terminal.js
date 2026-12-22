@@ -16,6 +16,6 @@ export function mountTerminal(panel, lang) {
  close.onclick=stop;
  async function submit(){if(!active||busy)return;const value=input.value;input.value='';busy=true;controls();try{if(invoke){await invoke('terminal_write',{data:value+'\r'})}else{append(value+'\n');switch(value.trim().toLowerCase()){case 'help':append('help, status, clear\n');break;case 'status':append('Lunar Shell · browser demo · no system access\n');break;case 'clear':output.textContent='';break;default:append(label('Команда не выполнялась.','Command was not executed.')+'\n')}append('LUNAR DEMO > ')}}catch(e){append(String(e))}finally{busy=false;controls();input.focus()}}
  send.onclick=submit;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
- panel.append(status,start,close,output,input,send);controls();
+ const toolbar=document.createElement('div'),composer=document.createElement('div');toolbar.className='module-toolbar';composer.className='terminal-composer';start.className='primary-control';send.className='primary-control';toolbar.append(status,start,close);composer.append(input,send);panel.classList.add('terminal-panel');panel.append(toolbar,output,composer);controls();
  return ()=>{disposed=true;void stop()};
 }
